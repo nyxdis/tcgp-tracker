@@ -1,8 +1,7 @@
 name: Sync flibustier
 
-# Email the repo owner when a scheduled run fails (and when it recovers).
-# Needs Forgejo's mailer, which is off as of 2026-12-02; the ntfy step below
-# covers failures until then.
+# Email the repo owner when a scheduled run fails (Forgejo documents failure
+# mails only, not recovery). The ntfy step below alerts on the phone as well.
 enable-email-notifications: true
 
 on:
