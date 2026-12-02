@@ -1,6 +1,8 @@
 name: Sync flibustier
 
 # Email the repo owner when a scheduled run fails (and when it recovers).
+# Needs Forgejo's mailer, which is off as of 2026-12-02; the ntfy step below
+# covers failures until then.
 enable-email-notifications: true
 
 on:
@@ -42,3 +44,21 @@ jobs:
           git add data/
           git commit -m "chore(data): sync from flibustier dataset"
           git push origin HEAD:main
+
+      # NTFY_TOKEN is a user-level Actions secret (ntfy user "ci", write-only
+      # on topic "ci").
+      - name: Send ntfy alert
+        if: failure()
+        env:
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+          MESSAGE: "${{ github.event_name }} run on ${{ github.ref_name }}: ${{ github.workflow }} failed"
+        run: |
+          curl -fsS -o /dev/null \
+            -H "Authorization: Bearer $NTFY_TOKEN" \
+            -H "Title: ${{ github.repository }}: ${{ github.workflow }} failed" \
+            -H "Tags: warning" \
+            -H "Priority: high" \
+            -H "Click: $RUN_URL" \
+            -d "$MESSAGE" \
+            https://ntfy.freyd.is/ci
