@@ -10,7 +10,7 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 # Base allowed hosts
 ALLOWED_HOSTS = [
     "tcgp.freyd.is",
-    "beeblebrox",
+    "pluto",
     # Docker overlay networks (10.0.1.x range)
     *[f"10.0.1.{i}" for i in range(1, 255)],
     # Docker bridge networks (172.17.0.x range)
